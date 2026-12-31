@@ -1,0 +1,9 @@
+# TLS reverse proxy for Karambol. Caddy obtains and renews HTTPS certificates
+# automatically and proxies WebSocket upgrades transparently.
+karambol.wongpinter.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3105
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+}

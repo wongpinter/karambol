@@ -1,0 +1,16 @@
+[Unit]
+Description=Karambol carom billiards server (karambol.wongpinter.com)
+After=network.target
+
+[Service]
+Type=simple
+User=sugeng
+Group=sugeng
+WorkingDirectory=/home/sugeng/dev/karambol
+EnvironmentFile=/home/sugeng/.config/karambol/karambol.env
+ExecStart=/home/sugeng/.local/bin/karambol-server
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+# build output
+/bin/
+client/node_modules/
+client/dist/
+
+# local tooling
+*.log
+.DS_Store

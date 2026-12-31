@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f12" />
+    <meta
+      name="description"
+      content="Karambol — carom billiards tiga bantalan, satu bantalan, dan bebas dengan fisika bantalan sungguhan, multiplayer langsung, dan meja PixiJS."
+    />
+    <title>Karambol — Tiga bantalan, satu meja</title>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+      <!-- ============================ LOBBY ============================ -->
+      <section id="lobby-view" class="lobby" aria-label="Lobi">
+        <div class="lobby__glow" aria-hidden="true"></div>
+        <div class="lobby__canvas-wrap" aria-hidden="true">
+          <canvas id="lobby-canvas"></canvas>
+        </div>
+
+        <div class="lobby__shell">
+          <header class="lobby__brand">
+            <a class="brand" href="#" id="lobby-brand" aria-label="Karambol">
+              <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="18.5" fill="#f1e8d6" />
+                <circle cx="20" cy="20" r="13.5" fill="#0c1216" />
+                <circle cx="15.6" cy="15.6" r="4.1" fill="#f5efdf" />
+                <circle cx="24.6" cy="16.8" r="4.1" fill="#f0c63c" />
+                <circle cx="20" cy="25.4" r="4.1" fill="#d8442f" />
+              </svg>
+              <span class="brand__word">KARAMBOL</span>
+            </a>
+            <p class="lobby__edition">Meja carom 10 kaki <span>·</span> UMB <span>·</span> Multiplayer langsung</p>
+          </header>
+
+          <main class="lobby__main">
+            <div class="lobby__hero">
+              <p class="eyebrow">Kain. Bantalan. Konsekuensi.</p>
+              <h1 class="lobby__title">
+                Tiga bantalan,<br />
+                <span class="lobby__title-accent">satu meja.</span>
+              </h1>
+              <p class="lobby__lede">
+                Fisika carom sungguhan — bantalan karet yang memantul, gesekan kain, efek putaran
+                yang benar-benar menarik bola kembali. Setiap tembakan disimulasikan di server dan
+                diputar serempak di kedua sisi meja.
+              </p>
+            </div>
+
+            <div class="lobby__play">
+              <label class="name-field" for="name-input">
+                <span class="name-field__label">Nama pemain · Playing as</span>
+                <input
+                  id="name-input"
+                  class="name-field__input"
+                  type="text"
+                  maxlength="20"
+                  autocomplete="nickname"
+                  spellcheck="false"
+                  placeholder="Nama Anda"
+                />
+              </label>
+
+              <section class="lobby__pick" aria-labelledby="discipline-title">
+                <h2 id="discipline-title" class="pick__title">Disiplin <span>· Discipline</span></h2>
+                <div id="discipline-group" class="pick__group pick__group--disciplines" role="radiogroup" aria-labelledby="discipline-title">
+                  <button class="pick-chip" type="button" data-discipline="tiga-bantalan" role="radio" aria-checked="true">
+                    <span class="pick-chip__name">Tiga Bantalan</span>
+                    <span class="pick-chip__en">Three-cushion</span>
+                    <span class="pick-chip__note">3 bantalan sebelum bola kedua</span>
+                  </button>
+                  <button class="pick-chip" type="button" data-discipline="satu-bantalan" role="radio" aria-checked="false">
+                    <span class="pick-chip__name">Satu Bantalan</span>
+                    <span class="pick-chip__en">One-cushion</span>
+                    <span class="pick-chip__note">1 bantalan sebelum bola kedua</span>
+                  </button>
+                  <button class="pick-chip" type="button" data-discipline="bebas" role="radio" aria-checked="false">
+                    <span class="pick-chip__name">Bebas</span>
+                    <span class="pick-chip__en">Free game</span>
+                    <span class="pick-chip__note">Tanpa syarat bantalan</span>
+                  </button>
+                </div>
+              </section>
+
+              <div class="lobby__target">
+                <span class="pick__title" id="target-title">Target poin <span>· Match distance</span></span>
+                <div id="target-group" class="pick__group pick__group--targets" role="radiogroup" aria-labelledby="target-title">
+                  <button class="target-chip" type="button" data-target="20" role="radio" aria-checked="false">20</button>
+                  <button class="target-chip" type="button" data-target="30" role="radio" aria-checked="true">30</button>
+                  <button class="target-chip" type="button" data-target="40" role="radio" aria-checked="false">40</button>
+                  <button class="target-chip" type="button" data-target="50" role="radio" aria-checked="false">50</button>
+                </div>
+              </div>
+
+              <button id="btn-quick" class="btn btn--primary btn--hero" type="button">
+                <span class="btn__stack">
+                  <span class="btn__title">Main cepat</span>
+                  <span class="btn__sub" id="quick-sub">Tiga Bantalan · 30 poin · cari lawan di meja terbuka</span>
+                </span>
+                <svg class="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div class="lobby__secondary">
+                <button id="btn-create-open" class="btn btn--ghost" type="button">
+                  Buka meja
+                </button>
+                <button id="btn-create-private" class="btn btn--ghost" type="button">
+                  Meja privat
+                </button>
+              </div>
+
+              <section class="lobby__training" aria-labelledby="training-title">
+                <h2 id="training-title" class="training__title">Latihan sendiri · Solo practice</h2>
+                <div class="training__modes">
+                  <button id="btn-solo-practice" class="btn btn--outline" type="button" title="Meja latihan tanpa jam dan tanpa target">
+                    Latihan <span id="solo-discipline-label">Tiga Bantalan</span>
+                  </button>
+                </div>
+                <p class="training__note">Tanpa jam, tanpa target — ulangi tembakan atau atur ulang meja kapan saja.</p>
+              </section>
+
+              <form id="join-form" class="join-form" novalidate>
+                <label class="join-form__label" for="join-code">Punya kode meja? · Have a code?</label>
+                <div class="join-form__row">
+                  <input
+                    id="join-code"
+                    class="join-form__input"
+                    type="text"
+                    inputmode="text"
+                    maxlength="4"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    placeholder="ABCD"
+                    aria-label="Kode meja empat karakter"
+                  />
+                  <button class="btn btn--outline" type="submit">Gabung</button>
+                </div>
+              </form>
+            </div>
+
+            <section class="lobby__tables" aria-labelledby="open-tables-title">
+              <header class="section-head">
+                <h2 id="open-tables-title">Meja terbuka · Open tables</h2>
+                <span id="lobby-count" class="section-head__count">0 menunggu</span>
+              </header>
+              <ul id="open-tables" class="tables-list"></ul>
+              <p id="lobby-empty" class="tables-empty">
+                Aula sedang sunyi. Tekan <strong>Main cepat</strong> untuk masuk antrean, atau buka
+                meja lalu kirim kode empat karakternya ke teman.
+              </p>
+            </section>
+          </main>
+
+          <footer class="lobby__footer">
+            <div class="rule-notes" aria-label="Cara karambol di sini">
+              <div class="rule-note">
+                <span class="rule-note__num">01</span>
+                <p><strong>Tiga bantalan.</strong> Bola pukul harus menyentuh tiga bantalan sebelum bola objek kedua.</p>
+              </div>
+              <div class="rule-note">
+                <span class="rule-note__num">02</span>
+                <p><strong>Satu bantalan &amp; bebas.</strong> Cukup satu bantalan, atau tanpa syarat bantalan sama sekali.</p>
+              </div>
+              <div class="rule-note">
+                <span class="rule-note__num">03</span>
+                <p><strong>Pukulan pembuka.</strong> Bola putih harus mengenai bola merah lebih dulu. Karambol sah = 1 poin, lanjut; gagal = giliran pindah.</p>
+              </div>
+            </div>
+            <p class="lobby__fineprint">Fisika dihitung server · Jam pukul 40 detik · Toleransi putus 60 detik</p>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ============================ GAME ============================= -->
+      <section id="game-view" class="game" aria-label="Meja karambol" hidden>
+        <div id="stage" class="stage">
+          <canvas id="table-canvas" aria-label="Meja karambol"></canvas>
+        </div>
+
+        <header class="topbar">
+          <div class="topbar__left">
+            <button id="btn-home" class="brand brand--small" type="button" aria-label="Pulang ke lobi">
+              <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="18.5" fill="#f1e8d6" />
+                <circle cx="20" cy="20" r="13.5" fill="#0c1216" />
+                <circle cx="15.6" cy="15.6" r="4.1" fill="#f5efdf" />
+                <circle cx="24.6" cy="16.8" r="4.1" fill="#f0c63c" />
+                <circle cx="20" cy="25.4" r="4.1" fill="#d8442f" />
+              </svg>
+              <span class="brand__word">KARAMBOL</span>
+            </button>
+            <div class="room-chip" title="Kode meja">
+              <span class="room-chip__label">Meja</span>
+              <span id="room-code-label" class="room-chip__code">····</span>
+              <button id="btn-copy-code" class="room-chip__copy" type="button" aria-label="Salin kode meja">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </button>
+              <span id="room-mode-label" class="room-chip__mode">Terbuka</span>
+            </div>
+          </div>
+
+          <div class="topbar__center">
+            <div id="status-pill" class="status-pill" data-tone="idle">
+              <span class="status-pill__dot" aria-hidden="true"></span>
+              <span id="status-pill-text">Menghubungkan</span>
+            </div>
+          </div>
+
+          <div class="topbar__right">
+            <button id="btn-sound" class="icon-btn" type="button" aria-label="Alihkan suara" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <path class="icon-btn__wave" d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a7.8 7.8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                <path class="icon-btn__mute" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button id="btn-chat-toggle" class="icon-btn icon-btn--text" type="button" aria-label="Buka obrolan meja" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 19 16.5H9l-4.5 3V16.5H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+              <span class="icon-btn__text">Obrolan</span>
+              <span id="chat-unread" class="unread" hidden>0</span>
+            </button>
+            <button id="btn-leave" class="btn btn--small btn--outline" type="button">Pergi</button>
+          </div>
+        </header>
+
+        <div id="scoreboard-wrap" class="scoreboard-wrap">
+          <div id="scoreboard" class="scoreboard" aria-label="Papan skor">
+            <article id="player-left" class="player player--left"></article>
+            <div class="scoreboard__center">
+              <span id="center-status" class="scoreboard__turn">Menyiapkan meja</span>
+              <div class="clock" id="clock" hidden>
+                <span id="turn-clock" class="clock__time">0:40</span>
+                <div class="clock__track"><div id="turn-progress-fill" class="clock__fill"></div></div>
+              </div>
+            </div>
+            <article id="player-right" class="player player--right"></article>
+          </div>
+          <div id="table-meta" class="table-meta">
+            <span id="spectator-chip" class="meta-chip" hidden></span>
+            <span id="solo-stats-chip" class="meta-chip" hidden></span>
+            <span id="game-status-chip" class="meta-chip"></span>
+          </div>
+          <div id="practice-bar" class="practice-bar" hidden>
+            <button id="btn-retry-shot" class="btn btn--small btn--ghost" type="button">Ulangi tembakan</button>
+            <button id="btn-reset-table" class="btn btn--small btn--ghost" type="button">Atur ulang meja</button>
+          </div>
+        </div>
+
+        <div id="waiting-banner" class="waiting-banner" hidden>
+          <p class="eyebrow" id="waiting-eyebrow">Meja terbuka</p>
+          <h2 id="waiting-title" class="waiting-banner__title">Menunggu lawan</h2>
+          <p id="waiting-text" class="waiting-banner__text"></p>
+          <div id="waiting-code" class="waiting-banner__code" hidden></div>
+          <div id="waiting-actions" class="waiting-banner__actions"></div>
+        </div>
+
+        <aside id="chat-panel" class="chat-panel" aria-label="Obrolan meja" hidden>
+          <header class="chat-panel__head">
+            <div>
+              <p class="chat-panel__eyebrow">Obrolan meja</p>
+              <p id="chat-subtitle" class="chat-panel__sub">Hanya terlihat oleh orang-orang di meja ini.</p>
+            </div>
+            <button id="chat-close" class="chat-panel__close" type="button" aria-label="Tutup obrolan">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+            </button>
+          </header>
+          <ol id="chat-messages" class="chat-list" aria-live="polite"></ol>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" class="chat-form__input" type="text" maxlength="240" autocomplete="off" placeholder="Tulis sesuatu ke seberang meja…" aria-label="Pesan" />
+            <button class="chat-form__send" type="submit" aria-label="Kirim pesan">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          </form>
+        </aside>
+
+        <section id="cue-dock" class="cue-dock" aria-label="Kontrol stik" hidden>
+          <div class="dock__group dock__power">
+            <div class="dock__head">
+              <span class="dock__label">Kekuatan <span class="dock__sub">Pace</span></span>
+              <output id="power-value" class="dock__value">0.0 m/s</output>
+            </div>
+            <div id="power-gauge" class="power-gauge" role="meter" aria-label="Kekuatan pukulan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0.0 m/s">
+              <div id="power-gauge-fill" class="power-gauge__fill"></div>
+            </div>
+            <div class="range-scale"><span>Tarik</span><span>Sedang</span><span>Keras</span></div>
+          </div>
+
+          <div class="dock__group dock__spin">
+            <div class="spin-row">
+              <div id="spin-pad" class="spin-pad" role="slider" tabindex="0" aria-label="Titik kontak ujung stik pada bola pukul. Panah menggeser titik; arahkan atau ketuk untuk membuka navigator bola pukul; nol mengembalikan ke tengah." aria-valuemin="-0.42" aria-valuemax="0.42" aria-valuetext="Tengah bola">
+                <span class="spin-pad__pad" aria-hidden="true"></span>
+                <span class="spin-pad__cross spin-pad__cross--h" aria-hidden="true"></span>
+                <span class="spin-pad__cross spin-pad__cross--v" aria-hidden="true"></span>
+                <span id="spin-dot" class="spin-pad__dot" aria-hidden="true"></span>
+              </div>
+              <div class="spin-meta">
+                <span class="dock__label">Titik pukul <span class="dock__sub">Cue tip</span></span>
+                <output id="spin-value" class="dock__value dock__value--sm">Tengah</output>
+                <button id="btn-spin-reset" class="text-btn" type="button" hidden>Kembali ke tengah</button>
+              </div>
+            </div>
+            <div id="spin-zoom" class="spin-zoom" hidden>
+              <div class="spin-zoom__head">
+                <span class="dock__label">Navigator bola pukul</span>
+                <span id="spin-zoom-readout" class="spin-zoom__readout">Tengah</span>
+              </div>
+              <div id="spin-zoom-ball" class="spin-zoom__ball" aria-hidden="true">
+                <span class="spin-zoom__axis spin-zoom__axis--h"></span>
+                <span class="spin-zoom__axis spin-zoom__axis--v"></span>
+                <span id="spin-zoom-ring" class="spin-zoom__ring spin-zoom__ring--limit"></span>
+                <span class="spin-zoom__ring spin-zoom__ring--miscue"></span>
+                <span id="spin-zoom-dot" class="spin-zoom__dot"></span>
+              </div>
+              <div class="spin-zoom__foot">
+                <span id="spin-zoom-limit" class="spin-zoom__note">Batas efek 42% R</span>
+                <button id="btn-spin-zoom-reset" class="text-btn" type="button" disabled>Tengah</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dock__group dock__elevation">
+            <div class="dock__head">
+              <label for="elevation-slider" class="dock__label">Sudut stik <span class="dock__sub">Cue angle</span></label>
+              <output id="elevation-value" class="dock__value dock__value--sm" for="elevation-slider">Datar</output>
+            </div>
+            <input id="elevation-slider" class="range range--elevation" type="range" min="0" max="30" step="1" value="0" />
+            <div class="range-scale"><span>Datar</span><span>Diangkat</span></div>
+          </div>
+
+          <div class="dock__group dock__strike">
+            <button id="btn-strike" class="btn btn--strike" type="button">
+              <span id="strike-label">Pukul</span>
+              <kbd>Space</kbd>
+            </button>
+            <p id="strike-hint" class="strike-hint">Tekan dan tarik ke belakang pada meja, lepas untuk memukul</p>
+          </div>
+        </section>
+
+        <div id="result-modal" class="result-modal" hidden>
+          <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <p class="eyebrow" id="result-eyebrow">Permainan selesai</p>
+            <h2 id="result-title" class="result-card__title">Selesai</h2>
+            <p id="result-text" class="result-card__text"></p>
+            <p id="result-score" class="result-card__score"></p>
+            <div id="result-actions" class="result-card__actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="connection-overlay" class="connection-overlay" hidden>
+        <div class="connection-card" role="status" aria-live="assertive">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <p id="connection-title" class="connection-card__title">Menyambung kembali ke aula</p>
+            <p id="connection-text" class="connection-card__text">Menjaga kursi Anda di meja…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
